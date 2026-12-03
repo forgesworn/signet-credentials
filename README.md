@@ -4,6 +4,8 @@
 
 Consumer SDK for **Signet credentials** on Nostr: build, fetch, parse, and validate the kind-31000 credential profile used by the [Signet](https://github.com/forgesworn/signet) protocol.
 
+**Needs:** Node.js 22+ or a browser. Nostr relays to fetch credentials and a Nostr key to build them; signet-protocol is a peer dependency. No money.
+
 > Status: **1.x, `persona-name` profile shipped.** 40 tests passing. Future profiles (`age-scope`, `professional`, `supersession`) planned. See [`docs/ecosystem.md`](https://github.com/forgesworn/signet/blob/main/docs/ecosystem.md) in the parent Signet repo for the wider lib portfolio.
 
 ## Why a separate lib?

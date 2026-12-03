@@ -6,6 +6,8 @@
 > the consumer SDK for the Signet credential profile (kind 31000) on Nostr:
 > build, fetch, parse and validate credential events in one library.
 
+Needs: Node.js 22+ or a browser. Nostr relays to fetch credentials and a Nostr key to build them; signet-protocol is a peer dependency. No money.
+
 For developers building on the [Signet](https://github.com/forgesworn/signet)
 protocol who need to read or write kind-31000 credential events without
 hand-rolling relay queries and signature checks. `signet-protocol` is the core
