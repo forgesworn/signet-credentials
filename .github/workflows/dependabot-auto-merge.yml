@@ -18,17 +18,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Fetch dependabot metadata
-        id: metadata
+        id: meta
         uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      # `gh pr merge --auto` defers to branch protection. Without it (unprotected
-      # branch, or a private repo on the free plan) it merges the moment the PR is
-      # mergeable, before CI finishes. So wait for the checks explicitly: every
-      # check except this job's own must have finished and passed before we merge.
-      - name: Wait for CI, then approve and merge (patch + minor only)
-        if: steps.metadata.outputs.update-type == 'version-update:semver-patch' || steps.metadata.outputs.update-type == 'version-update:semver-minor'
+      # `gh pr merge --auto` DEFERS TO BRANCH PROTECTION. On the free plan a
+      # private repo has no branch protection at all -- the API answers
+      # "Upgrade to GitHub Pro or make this repository public" -- so there is
+      # nothing to defer to and --auto merges the moment the PR is mergeable,
+      # which is immediately. CI never enters into it.
+      #
+      # On 2026-09-08 that landed eight cargo PRs on forgesworn/charter with
+      # four red builds each and left main unable to compile. The auto-merge
+      # check showed green beside four failing Rust jobs.
+      #
+      # So wait for the checks explicitly. Every check except this job's own
+      # must have finished and passed before we merge.
+      - name: Wait for CI, then merge patch/minor
+        if: steps.meta.outputs.update-type == 'version-update:semver-patch' || steps.meta.outputs.update-type == 'version-update:semver-minor'
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
           SELF: ${{ github.job }}
@@ -49,9 +55,8 @@ jobs:
             # The length guard is the fail-safe: a repo with no CI at all has no
             # other checks, and must not be merged blind just because nothing failed.
             if [ "$pending" = "0" ] && [ "$(jq 'length' <<<"$others")" != "0" ]; then
-              echo "all checks green, approving and merging"
-              gh pr review --approve "$PR_URL"
-              gh pr merge --squash "$PR_URL"
+              echo "all checks green, merging"
+              gh pr merge --squash --delete-branch "$PR_URL"
               exit 0
             fi
             sleep 30
